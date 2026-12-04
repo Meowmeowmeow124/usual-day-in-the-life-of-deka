@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Little Storybook of scholar naina ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Playfair+Display:ital,wght@0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-warm: #fbf5ec;
+            --card-bg: #ffffff;
+            --ink-dark: #2f2621;
+            --ink-soft: #6e5f56;
+            --accent-rose: #e06d7a;
+            --accent-amber: #e29d38;
+            --accent-teal: #4c9a8b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: linear-gradient(145deg, #fbf5ec 0%, #f3e4d2 100%);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            color: var(--ink-dark);
+        }
+
+        /* Camera Flash Overlay */
+        .flash-overlay {
+            position: fixed;
+            inset: 0;
+            background: #ffffff;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 999;
+            transition: opacity 0.35s ease;
+        }
+        .flash-overlay.flash {
+            opacity: 0.95;
+            transition: none;
+        }
+
+        /* Main Storybook Container */
+        .book-card {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border-radius: 26px;
+            box-shadow: 0 22px 50px rgba(65, 45, 30, 0.14);
+            border: 1px solid rgba(130, 95, 65, 0.16);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Top Book Binding Header */
+        .book-header {
+            background: #fff9f0;
+            padding: 14px 18px;
+            border-bottom: 1px dashed #e5d2bc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .book-title-tag {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #7c5234;
+        }
+
+        .page-indicator {
+            background: #f5e6d3;
+            color: #6e482c;
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 4px 11px;
+            border-radius: 50px;
+        }
+
+        /* Page Content Area */
+        .page-view {
+            padding: 22px 18px 26px;
+            text-align: center;
+            min-height: 470px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            animation: pageFade 0.45s ease;
+        }
+
+        @keyframes pageFade {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chapter-badge {
+            display: inline-block;
+            margin: 0 auto 8px;
+            background: #fdecef;
+            color: #b84a58;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 5px 13px;
+            border-radius: 50px;
+        }
+
+        h1, h2 {
+            font-family: 'Fredoka', sans-serif;
+            color: var(--ink-dark);
+            line-height: 1.25;
+        }
+
+        h1 { font-size: clamp(1.45rem, 5.5vw, 1.85rem); }
+        h2 { font-size: clamp(1.3rem, 5vw, 1.65rem); }
+
+        .story-text {
+            color: var(--ink-soft);
+            font-size: 0.92rem;
+            line-height: 1.55;
+            margin: 8px auto 12px;
+            max-width: 92%;
+        }
+
+        /* Character Stage */
+        .char-stage {
+            position: relative;
+            width: 100%;
+            height: 225px;
+            margin: 6px auto;
+            background: radial-gradient(circle at center, #fffaf2 0%, #f8ede0 100%);
+            border-radius: 20px;
+            border: 1px solid #eedcc7;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Cute "deka" Floating Tag Above Character */
+        .deka-tag {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ffffff;
+            color: #4a3525;
+            border: 1.5px solid #e29d38;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.85rem;
+            padding: 3px 13px;
+            border-radius: 50px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+            z-index: 10;
+        }
+
+        .deka-svg-wrap {
+            width: 145px;
+            height: 195px;
+            position: relative;
+            z-index: 5;
+            transition: transform 0.3s ease;
+        }
+
+        /* Animations for Deka */
+        .idle-bob {
+            animation: gentleBob 2.2s infinite ease-in-out;
+        }
+        @keyframes gentleBob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        /* Clumsy Cute Wobble + Energetic Dance */
+        .clumsy-dance {
+            animation: clumsyDanceMove 1.1s infinite ease-in-out;
+        }
+        @keyframes clumsyDanceMove {
+            0% { transform: rotate(0deg) translateY(0); }
+            20% { transform: rotate(-11deg) translateX(-6px) translateY(3px); } /* Cute stumble */
+            35% { transform: rotate(5deg) translateY(-6px); } /* Quick recovery */
+            55% { transform: rotate(-6deg) translateY(-10px); } /* Energetic bounce */
+            75% { transform: rotate(8deg) translateY(-8px); }
+            100% { transform: rotate(0deg) translateY(0); }
+        }
+
+        .music-notes {
+            position: absolute;
+            font-size: 1.2rem;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .dancing-active .music-notes {
+            animation: floatNote 1.8s infinite ease-out;
+        }
+        .note-1 { left: 24%; bottom: 110px; animation-delay: 0s; }
+        .note-2 { right: 24%; bottom: 125px; animation-delay: 0.6s; }
+        .note-3 { left: 28%; bottom: 150px; animation-delay: 1.1s; }
+
+        @keyframes floatNote {
+            0% { opacity: 0; transform: translateY(0) scale(0.8); }
+            40% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(-35px) scale(1.2); }
+        }
+
+        /* Polaroid Card Pop-up */
+        .polaroid-card {
+            display: none;
+            position: absolute;
+            right: 14px;
+            bottom: 14px;
+            width: 118px;
+            background: #fff;
+            padding: 7px 7px 18px;
+            border-radius: 6px;
+            box-shadow: 0 10px 22px rgba(0,0,0,0.16);
+            transform: rotate(6deg);
+            z-index: 12;
+            animation: polaroidPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .polaroid-inner {
+            background: #fdecef;
+            height: 76px;
+            border-radius: 3px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+        }
+        .polaroid-caption {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 0.68rem;
+            color: #4a3525;
+            margin-top: 5px;
+        }
+        @keyframes polaroidPop {
+            from { opacity: 0; transform: scale(0.4) rotate(-10deg); }
+            to { opacity: 1; transform: scale(1) rotate(6deg); }
+        }
+
+        /* Buttons */
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            background: #f5e6d3;
+            color: #4a3525;
+            border: 1.5px solid #dec3a3;
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+        .action-btn:hover {
+            transform: scale(1.04);
+            background: #edd7bc;
+        }
+
+        .next-btn {
+            background: var(--accent-rose);
+            color: #ffffff;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 50px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.94rem;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(224, 109, 122, 0.28);
+            transition: transform 0.2s ease;
+        }
+        .next-btn:hover {
+            transform: scale(1.04);
+        }
+
+        .fun-callout {
+            background: #fff9ef;
+            border: 1px dashed #e2b878;
+            border-radius: 14px;
+            padding: 10px 12px;
+            font-size: 0.84rem;
+            color: #6e482c;
+            margin-top: 6px;
+        }
+
+        /* ================= FINAL SCENE: ROADSIDE MOMO STALL ================= */
+        .momo-scene {
+            display: none;
+            background: linear-gradient(180deg, #2b2d42 0%, #4a4e69 58%, #3d3b3c 58%, #2b292a 100%);
+            color: #fff;
+            padding: 18px 14px 22px;
+            min-height: 510px;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            animation: pageFade 0.7s ease;
+        }
+
+        .evening-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stall-sign {
+            background: #ffbe0b;
+            color: #2b2d42;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.84rem;
+            padding: 5px 13px;
+            border-radius: 50px;
+            box-shadow: 0 4px 12px rgba(255, 190, 11, 0.35);
+        }
+
+        .evening-stars {
+            font-size: 0.95rem;
+            letter-spacing: 3px;
+        }
+
+        /* Roadside Stage */
+        .roadside-stage {
+            position: relative;
+            width: 100%;
+            height: 270px;
+            margin: 8px 0;
+        }
+
+        /* Name Pills Above Characters */
+        .char-pill {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.94);
+            color: #2b2d42;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.78rem;
+            padding: 3px 11px;
+            border-radius: 50px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 15;
+        }
+
+        .pill-deka {
+            left: 52px;
+            top: 46px;
+        }
+
+        .pill-devid {
+            right: 52px;
+            top: 46px;
+        }
+
+        /* Deka at Momo Stall */
+        .deka-momo-char {
+            position: absolute;
+            left: 22px;
+            bottom: 18px;
+            width: 120px;
+            height: 195px;
+            z-index: 8;
+        }
+
+        /* Devid at Momo Stall */
+        .devid-momo-char {
+            position: absolute;
+            right: 22px;
+            bottom: 18px;
+            width: 120px;
+            height: 195px;
+            z-index: 8;
+        }
+
+        /* Center Roadside Momo Cart / Counter */
+        .momo-cart {
+            position: absolute;
+            left: 50%;
+            bottom: 16px;
+            transform: translateX(-50%);
+            width: 165px;
+            height: 125px;
+            z-index: 9;
+        }
+
+        /* Steam Rising from Momos */
+        .momo-steam {
+            animation: steamFloat 2s infinite ease-in-out;
+        }
+        .momo-steam-2 {
+            animation-delay: 0.8s;
+        }
+        @keyframes steamFloat {
+            0% { opacity: 0; transform: translateY(0); }
+            50% { opacity: 0.85; }
+            100% { opacity: 0; transform: translateY(-14px); }
+        }
+
+        /* Dialogue Chat Bubbles */
+        .convo-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 4px;
+            min-height: 108px;
+        }
+
+        .bubble {
+            max-width: 86%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.55s ease, transform 0.55s ease;
+        }
+
+        .bubble.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .bubble-devid {
+            align-self: flex-end;
+            background: #3a86ff;
+            color: #ffffff;
+            border-bottom-right-radius: 4px;
+            text-align: right;
+        }
+
+        .bubble-deka {
+            align-self: flex-start;
+            background: #ffffff;
+            color: #2f2621;
+            border-bottom-left-radius: 4px;
+            text-align: left;
+            border: 1.5px solid #ffbe0b;
+        }
+
+        .speaker-name {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            opacity: 0.8;
+            margin-bottom: 2px;
+        }
+
+        .replay-link {
+            margin-top: 8px;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: #f8edeb;
+            font-size: 0.78rem;
+            padding: 6px 14px;
+            border-radius: 50px;
+            cursor: pointer;
+            align-self: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="flash-overlay" id="flashOverlay"></div>
+
+    <div class="book-card">
+        <!-- Header Bar -->
+        <div class="book-header" id="bookHeader">
+            <span class="book-title-tag">📖 The Tales of scholar naina</span>
+            <span class="page-indicator" id="pageIndicator">Page 1 of 4</span>
+        </div>
+
+        <!-- ==================== PAGE 1: SCHOLAR NAINA (BOOKS & SPECS) ==================== -->
+        <div class="page-view" id="page1">
+            <div>
+                <div class="chapter-badge">Chapter 1 • The Bookworm</div>
+                <h1>Meet “scholar naina”</h1>
+                <p class="story-text">Always found adjusting her specs, lost inside a good book, and radiating main-character bookish energy.</p>
+            </div>
+
+            <div class="char-stage">
+                <div class="deka-tag">deka 👓</div>
+                <div class="deka-svg-wrap idle-bob" id="dekaCharContainer">
+                    <!-- Reusable Cute Deka SVG (Fair skin, specs, white kurti, blue jeans) -->
+                    <svg viewBox="0 0 140 200" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Shoulder-length Wavy Dark Hair (Back) -->
+                        <path d="M40 44 C26 62, 26 98, 36 116 C43 122, 52 116, 52 106 L88 106 C88 116, 97 122, 104 116 C114 98, 114 62, 100 44 Z" fill="#1e191b"/>
+
+                        <!-- Blue Jeans (Legs) -->
+                        <rect x="54" y="132" width="13" height="48" rx="5" fill="#466995"/>
+                        <rect x="73" y="132" width="13" height="48" rx="5" fill="#3c5c85"/>
+                        <!-- Cute White Sneakers -->
+                        <path d="M51 176 L70 176 C72 176, 73 182, 68 183 L51 183 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+                        <path d="M71 176 L90 176 C92 176, 93 182, 88 183 L71 183 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+
+                        <!-- White Kurti -->
+                        <path d="M48 80 L92 80 L98 136 L42 136 Z" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+                        <!-- Delicate Kurti Embroidery Details -->
+                        <circle cx="62" cy="96" r="1.5" fill="#cbd5e1"/>
+                        <circle cx="78" cy="96" r="1.5" fill="#cbd5e1"/>
+                        <circle cx="70" cy="106" r="1.5" fill="#cbd5e1"/>
+
+                        <!-- Arms Holding an Open Book -->
+                        <path d="M48 84 L38 112 L56 116" stroke="#f7d7c4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        <path d="M92 84 L102 112 L84 116" stroke="#f7d7c4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+                        <!-- Open Book Prop -->
+                        <g id="propBook">
+                            <path d="M48 106 Q70 112 70 124 Q70 112 92 106 L92 126 Q70 132 70 124 Q70 132 48 126 Z" fill="#fffdf9" stroke="#d97757" stroke-width="2"/>
+                            <line x1="70" y1="110" x2="70" y2="126" stroke="#d97757" stroke-width="1.5"/>
+                        </g>
+
+                        <!-- Neck (Fair Skin) -->
+                        <rect x="64" y="68" width="12" height="14" rx="4" fill="#f5cfb8"/>
+
+                        <!-- Cute Round Face (Fair Skin) -->
+                        <ellipse cx="70" cy="49" rx="24" ry="25" fill="#f9dccb"/>
+
+                        <!-- Middle-Parted Hair Front -->
+                        <path d="M45 48 C44 23, 62 18, 70 23 C78 18, 96 23, 95 48 C92 34, 80 28, 70 30 C60 28, 48 34, 45 48 Z" fill="#1e191b"/>
+                        <path d="M45 46 C39 68, 40 92, 46 108" stroke="#1e191b" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+                        <path d="M95 46 C101 68, 100 92, 94 108" stroke="#1e191b" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+
+                        <!-- Tiny Silver Jhumkas -->
+                        <circle cx="45" cy="55" r="2.3" fill="#94a3b8"/>
+                        <path d="M42 58 L48 58 L50 63 L40 63 Z" fill="#94a3b8"/>
+                        <circle cx="95" cy="55" r="2.3" fill="#94a3b8"/>
+                        <path d="M92 58 L98 58 L100 63 L90 63 Z" fill="#94a3b8"/>
+
+                        <!-- Cute Eyes -->
+                        <ellipse cx="60" cy="49" rx="3.1" ry="3.5" fill="#231815"/>
+                        <circle cx="61" cy="48" r="1.1" fill="#ffffff"/>
+                        <ellipse cx="80" cy="49" rx="3.1" ry="3.5" fill="#231815"/>
+                        <circle cx="81" cy="48" r="1.1" fill="#ffffff"/>
+
+                        <!-- Thin Aesthetic Specs -->
+                        <circle cx="60" cy="49" r="8.5" fill="rgba(255,255,255,0.22)" stroke="#78716c" stroke-width="1.5"/>
+                        <circle cx="80" cy="49" r="8.5" fill="rgba(255,255,255,0.22)" stroke="#78716c" stroke-width="1.5"/>
+                        <line x1="68.5" y1="49" x2="71.5" y2="49" stroke="#78716c" stroke-width="1.5"/>
+
+                        <!-- Soft Rosy Blush & Sweet Smile -->
+                        <ellipse cx="53" cy="56" rx="3.8" ry="2.1" fill="#f497a0" opacity="0.55"/>
+                        <ellipse cx="87" cy="56" rx="3.8" ry="2.1" fill="#f497a0" opacity="0.55"/>
+                        <path d="M64 61 Q70 66 76 61" stroke="#b55d65" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div>
+                <div class="fun-callout" id="page1Note">📚 Status: "Just one more chapter..." (said 2 hours ago)</div>
+                <div class="btn-row">
+                    <button class="next-btn" onclick="goToPage(2)">Turn Page →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PAGE 2: PHOTOGRAPHY ==================== -->
+        <div class="page-view" id="page2" style="display:none;">
+            <div>
+                <div class="chapter-badge">Chapter 2 • Aesthetic Eye</div>
+                <h2>Capturing Every Moment</h2>
+                <p class="story-text">Turning ordinary skies, coffee cups, and random candid moments into pure aesthetic photography.</p>
+            </div>
+
+            <div class="char-stage">
+                <div class="deka-tag">deka 📸</div>
+                <div class="deka-svg-wrap idle-bob">
+                    <svg viewBox="0 0 140 200" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M40 44 C26 62, 26 98, 36 116 C43 122, 52 116, 52 106 L88 106 C88 116, 97 122, 104 116 C114 98, 114 62, 100 44 Z" fill="#1e191b"/>
+                        <rect x="54" y="132" width="13" height="48" rx="5" fill="#466995"/>
+                        <rect x="73" y="132" width="13" height="48" rx="5" fill="#3c5c85"/>
+                        <path d="M51 176 L70 176 C72 176, 73 182, 68 183 L51 183 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+                        <path d="M71 176 L90 176 C92 176, 93 182, 88 183 L71 183 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+                        <path d="M48 80 L92 80 L98 136 L42 136 Z" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+
+                        <!-- Arms Holding Vintage Camera -->
+                        <path d="M48 84 L42 104 L58 104" stroke="#f7d7c4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        <path d="M92 84 L98 104 L82 104" stroke="#f7d7c4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+                        <!-- Cute Camera -->
+                        <rect x="54" y="94" width="32" height="22" rx="4" fill="#334155"/>
+                        <rect x="58" y="90" width="8" height="4" rx="1" fill="#94a3b8"/>
+                        <circle cx="70" cy="105" r="7.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/>
+                        <circle cx="72" cy="103" r="2" fill="#38bdf8" opacity="0.8"/>
+
+                        <rect x="64" y="68" width="12" height="14" rx="4" fill="#f5cfb8"/>
+                        <ellipse cx="70" cy="49" rx="24" ry="25" fill="#f9dccb"/>
+                        <path d="M45 48 C44 23, 62 18, 70 23 C78 18, 96 23, 95 48 C92 34, 80 28, 70 30 C60 28, 48 34, 45 48 Z" fill="#1e191b"/>
+                        <path d="M45 46 C39 68, 40 92, 46 108" stroke="#1e191b" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+                        <path d="M95 46 C101 68, 100 92, 94 108" stroke="#1e191b" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+                        <ellipse cx="60" cy="49" rx="3.1" ry="3.5" fill="#231815"/>
+                        <circle cx="61" cy="48" r="1.1" fill="#ffffff"/>
+                        <ellipse cx="80" cy="49" rx="3.1" ry="3.5" fill="#231815"/>
+                        <circle cx="81" cy="48" r="1.1" fill="#ffffff"/>
+                        <circle cx="60" cy="49" r="8.5" fill="rgba(255,255,255,0.22)" stroke="#78716c" stroke-width="1.5"/>
+                        <circle cx="80" cy="49" r="8.5" fill="rgba(255,255,255,0.22)" stroke="#78716c" stroke-width="1.5"/>
+                        <line x1="68.5" y1="49" x2="71.5" y2="49" stroke="#78716c" stroke-width="1.5"/>
+                        <ellipse cx="53" cy="56" rx="3.8" ry="2.1" fill="#f497a0" opacity="0.55"/>
+                        <ellipse cx="87" cy="56" rx="3.8" ry="2.1" fill="#f497a0" opacity="0.55"/>
+                        <path d="M64 61 Q70 66 76 61" stroke="#b55d65" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <!-- Polaroid Pop-up -->
+                <div class="polaroid-card" id="polaroidCard">
+                    <div class="polaroid-inner">🌸✨</div>
+                    <div class="polaroid-caption">shot by deka</div>
+                </div>
+            </div>
+
+            <div>
+                <div class="fun-callout" id="photoStatus">Tap below to let her click a picture!</div>
+                <div class="btn-row">
+                    <button class="action-btn" onclick="takePhoto()">Click Photo 📸</button>
+                    <button class="next-btn" onclick="goToPage(3)">Turn Page →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PAGE 3: THE 7-DAY GYM FREAK ==================== -->
+        <div class="page-view" id="page3" style="display:none;">
+            <div>
+                <div class="chapter-badge">Chapter 3 • Fitness Icon 😂</div>
+                <h2>The 7-Day “Gym Freak” Era</h2>
+                <p class="story-text">Showed up with full dedication for 7 whole days, conquered the gym vibe, and retired undefeated.</p>
+            </div>
+
+            <div class="char-stage">
+                <div class="deka-tag">deka 💪😂</div>
+                <div class="deka-svg-wrap idle-bob">
+                    <svg viewBox="0 0 140 200" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M40 44 C26 62, 26 98, 36 116 C43 122, 52 116, 52 106 L88 106 C88 116, 97 122, 104 116 C114 98, 114 62, 100 44 Z" fill="#1e191b"/>
+                        <rect x="54" y="132" width="13" height="48" rx="5" fill="#466995"/>
+                        <rect x="73" y="132" width="13" height="48" rx="5" fill="#3c5c85"/>
+                        <path d="M51 176 L70 176 C72 176, 73 182, 68 183 L51 183 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+                        <path d="M71 176 L90 176 C92 176, 93 182, 88 183 L71 183 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+                        <path d="M48 80 L92 80 L98 136 L42 136 Z" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+
+                        <!-- Left Arm Flexing Tiny Dumbbell -->
+                        <path d="M48 84 L32 98 L34 82" stroke="#f7d7c4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        <!-- Tiny Cute Dumbbell -->
+                        <rect x="26" y="77" width="16" height="4" rx="2" fill="#64748b"/>
+                        <rect x="23" y="73" width="5" height="12" rx="2" fill="#e06d7a"/>
+                        <rect x="40" y="73" width="5" height="12" rx="2" fill="#e06d7a"/>
+
+                        <!-- Right Arm on Hip -->
+                        <path d="M92 84 L104 106 L92 120" stroke="#f7d7c4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+                        <rect x="64" y="68" width="12" height="14" rx="4" fill="#f5cfb8"/>
+                        <ellipse cx="70" cy="49" rx="24" ry="25" fill="#f9dccb"/>
+                        <path d="M45 48 C44 23, 62 18, 70 23 C78 18, 96 23, 95 48 C92 34, 80 28, 70 30 C60 28, 48 34, 45 48 Z" fill="#1e191b"/>
+                        <path d="M45 46 C39 68, 40 92, 46 108" stroke="#1e191b" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+                        <path d="M95 46 C101 68, 100 92, 94 108" stroke="#1e191b" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+                        <ellipse cx="60" cy="49" rx="3.1" ry="3.5" fill="#231815"/>
+                        <circle cx="61" cy="48" r="1.1" fill="#ffffff"/>
+                        <ellipse cx="80" cy="49" rx="3.1" ry="3.5" fill="#231815"/>
+                        <circle cx="81" cy="48" r="1.1" fill="#ffffff"/>
+                        <circle cx="60" cy="49" r="8.5" fill="rgba(255,255,255,0.22)" stroke="#78716c" stroke-width="1.5"/>
+                        <circle cx="80" cy="49" r="8.5" fill="rgba(255,255,255,0.22)" stroke="#78716c" stroke-width="1.5"/>
+                        <line x1="68.5" y1="49" x2="71.5" y2="49" stroke="#78716c" stroke-width="1.5"/>
+                        <ellipse cx="53" cy="56" rx="3.8" ry="2.1" fill="#f497a0" opacity="0.55"/>
+                        <ellipse cx="87" cy="56" rx="3.8" ry="2.1" fill="#f497a0" opacity="0.55"/>
+                        <!-- Proud Laughing Smile -->
+                        <path d="M63 60 Q70 68 77 60 Z" fill="#e06d7a"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div>
+                <div class="fun-callout">🏆 Gym Streak: 7 Days | Current Focus: Good food & books</div>
+                <div class="btn-row">
+                    <button class="next-btn" onclick="goToPage(4)">Turn Page →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PAGE 4: CLUMSY-CUTE & ENERGETIC DANCING ==================== -->
+        <div class="page-view" id="page4" style="display:none;">
+            <div>
+                <div class="chapter-badge">Chapter 4 • Pure Energy</div>
+                <h2>Clumsy-Cute & Always Dancing</h2>
+                <p class="story-text">Might trip over thin air in the cutest way possible, then immediately turn it into an energetic dance move.</p>
+            </div>
+
+            <div class="char-stage" id="danceStage">
+                <div class="deka-tag">deka 💃✨</div>
+                <span class="music-notes note-1">🎵</span>
+                <span class="music-notes note-2">🎶</span>
+                <span class="music-notes note-3">✨</span>
+
+                <div class="deka-svg-wrap idle-bob" id="danceDekaChar">
+                    <svg viewBox="0 0 140 200" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M40 44 C26 62, 26 98, 36 116 C43 122, 52 116, 52 106 L88 106 C88 116, 97 122, 104 116 C114 98, 114 62, 100 44 Z" fill="#1e191b"/>
+                        <rect x="52" y="132" width="13" height="46" rx="5" fill="#466995" transform="rotate(-6 58 132)"/>
+                        <rect x="75" y="132" width="13" height="46" rx="5" fill="#3c5c85" transform="rotate(8 81 132)"/>
+                        <path d="M46 175 L65 175 C67 175, 68 181, 63 182 L46 182 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+                        <path d="M76 175 L95 175 C97 175, 98 181, 93 182 L76 182 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+                        <path d="M48 80 L92 80 L98 136 L42 136 Z" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+
+                        <!-- Dancing Arms Up! -->
+                        <path d="M48 84 L28 66 L36 52" stroke="#f7d7c4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        <path d="M92 84 L112 68 L106 54" stroke="#f7d7c4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+                        <rect x="64" y="68" width="12" height="14" rx="4" fill="#f5cfb8"/>
+                        <ellipse cx="70" cy="49" rx="24" ry="25" fill="#f9dccb"/>
+                        <path d="M45 48 C44 23, 62 18, 70 23 C78 18, 96 23, 95 48 C92 34, 80 28, 70 30 C60 28, 48 34, 45 48 Z" fill="#1e191b"/>
+                        <path d="M45 46 C39 68, 40 92, 46 108" stroke="#1e191b" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+                        <path d="M95 46 C101 68, 100 92, 94 108" stroke="#1e191b" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+                        <ellipse cx="60" cy="49" rx="3.1" ry="3.5" fill="#231815"/>
+                        <circle cx="61" cy="48" r="1.1" fill="#ffffff"/>
+                        <ellipse cx="80" cy="49" rx="3.1" ry="3.5" fill="#231815"/>
+                        <circle cx="81" cy="48" r="1.1" fill="#ffffff"/>
+                        <circle cx="60" cy="49" r="8.5" fill="rgba(255,255,255,0.22)" stroke="#78716c" stroke-width="1.5"/>
+                        <circle cx="80" cy="49" r="8.5" fill="rgba(255,255,255,0.22)" stroke="#78716c" stroke-width="1.5"/>
+                        <line x1="68.5" y1="49" x2="71.5" y2="49" stroke="#78716c" stroke-width="1.5"/>
+                        <ellipse cx="53" cy="56" rx="3.8" ry="2.1" fill="#f497a0" opacity="0.6"/>
+                        <ellipse cx="87" cy="56" rx="3.8" ry="2.1" fill="#f497a0" opacity="0.6"/>
+                        <path d="M63 60 Q70 68 77 60 Z" fill="#e06d7a"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div>
+                <div class="fun-callout" id="danceStatus">Tap “Dance Mode” to see her energy!</div>
+                <div class="btn-row">
+                    <button class="action-btn" onclick="toggleDance()">Dance Mode 💃</button>
+                    <button class="next-btn" onclick="goToMomoStall()">Final Chapter: Momos 🥟 →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== FINAL SCENE: ROADSIDE MOMO STALL ==================== -->
+        <div class="momo-scene" id="momoScene">
+            <div class="evening-header">
+                <span class="stall-sign">🥟 Roadside Hot Momos Stall</span>
+                <span class="evening-stars">✨🌙✨</span>
+            </div>
+
+            <div class="roadside-stage">
+                <!-- Name Tags -->
+                <div class="char-pill pill-deka">deka</div>
+                <div class="char-pill pill-devid">devid</div>
+
+                <!-- Left Character: DEKA (White Kurti + Blue Jeans + Specs + Fair Skin) -->
+                <div class="deka-momo-char idle-bob">
+                    <svg viewBox="0 0 130 200" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M35 44 C21 62, 21 98, 31 116 C38 122, 47 116, 47 106 L83 106 C83 116, 92 122, 99 116 C109 98, 109 62, 95 44 Z" fill="#1e191b"/>
+                        <!-- Blue Jeans -->
+                        <rect x="49" y="132" width="13" height="48" rx="5" fill="#466995"/>
+                        <rect x="68" y="132" width="13" height="48" rx="5" fill="#3c5c85"/>
+                        <path d="M46 176 L65 176 C67 176, 68 182, 63 183 L46 183 Z" fill="#ffffff"/>
+                        <path d="M66 176 L85 176 C87 176, 88 182, 83 183 L66 183 Z" fill="#ffffff"/>
+                        <!-- White Kurti -->
+                        <path d="M43 80 L87 80 L93 136 L37 136 Z" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+                        <!-- Arm Holding Momo Plate / Chopstick -->
+                        <path d="M87 84 L106 108 L96 116" stroke="#f7d7c4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        <path d="M43 84 L34 114" stroke="#f7d7c4" stroke-width="8" stroke-linecap="round"/>
+
+                        <rect x="59" y="68" width="12" height="14" rx="4" fill="#f5cfb8"/>
+                        <ellipse cx="65" cy="49" rx="23" ry="24" fill="#f9dccb"/>
+                        <path d="M41 48 C40 23, 58 18, 65 23 C72 18, 90 23, 89 48 C86 34, 75 28, 65 30 C55 28, 44 34, 41 48 Z" fill="#1e191b"/>
+                        <path d="M41 46 C35 68, 36 92, 42 108" stroke="#1e191b" stroke-width="6" stroke-linecap="round" fill="none"/>
+                        <path d="M89 46 C95 68, 94 92, 88 108" stroke="#1e191b" stroke-width="6" stroke-linecap="round" fill="none"/>
+                        <!-- Looking Slightly Toward Momos / Right -->
+                        <ellipse cx="57" cy="49" rx="3" ry="3.4" fill="#231815"/>
+                        <circle cx="58" cy="48" r="1" fill="#ffffff"/>
+                        <ellipse cx="76" cy="49" rx="3" ry="3.4" fill="#231815"/>
+                        <circle cx="77" cy="48" r="1" fill="#ffffff"/>
+                        <!-- Specs -->
+                        <circle cx="57" cy="49" r="8" fill="rgba(255,255,255,0.2)" stroke="#78716c" stroke-width="1.5"/>
+                        <circle cx="76" cy="49" r="8" fill="rgba(255,255,255,0.2)" stroke="#78716c" stroke-width="1.5"/>
+                        <line x1="65" y1="49" x2="68" y2="49" stroke="#78716c" stroke-width="1.5"/>
+                        <ellipse cx="50" cy="56" rx="3.5" ry="2" fill="#f497a0" opacity="0.6"/>
+                        <ellipse cx="82" cy="56" rx="3.5" ry="2" fill="#f497a0" opacity="0.6"/>
+                        <path d="M60 61 Q66 65 72 61" stroke="#b55d65" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <!-- Center Roadside Momo Counter & Steaming Plates -->
+                <div class="momo-cart">
+                    <svg viewBox="0 0 170 130" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Wooden Stall Counter -->
+                        <rect x="10" y="68" width="150" height="10" rx="4" fill="#d97706"/>
+                        <rect x="18" y="78" width="134" height="48" rx="4" fill="#92400e"/>
+                        <rect x="28" y="86" width="114" height="22" rx="4" fill="#fef3c7"/>
+                        <text x="85" y="101" font-family="sans-serif" font-size="11" font-weight="bold" fill="#92400e" text-anchor="middle">HOT MOMOS</text>
+
+                        <!-- Left Plate of Momos + Red Chutney -->
+                        <ellipse cx="46" cy="66" rx="22" ry="5" fill="#f8fafc"/>
+                        <circle cx="38" cy="62" r="5" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/>
+                        <circle cx="47" cy="61" r="5" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/>
+                        <circle cx="55" cy="62" r="5" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/>
+                        <circle cx="46" cy="64" r="3" fill="#ef4444"/> <!-- Spicy Red Chutney -->
+
+                        <!-- Right Plate of Momos + Red Chutney -->
+                        <ellipse cx="124" cy="66" rx="22" ry="5" fill="#f8fafc"/>
+                        <circle cx="116" cy="62" r="5" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/>
+                        <circle cx="125" cy="61" r="5" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/>
+                        <circle cx="133" cy="62" r="5" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/>
+                        <circle cx="124" cy="64" r="3" fill="#ef4444"/>
+
+                        <!-- Rising Steam -->
+                        <path class="momo-steam" d="M44 52 Q41 44 45 36" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+                        <path class="momo-steam momo-steam-2" d="M124 52 Q127 44 123 36" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <!-- Right Character: DEVID (Spiky Hair + Black Shirt + Blue Jeans) -->
+                <div class="devid-momo-char idle-bob">
+                    <svg viewBox="0 0 130 200" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Blue Jeans -->
+                        <rect x="48" y="132" width="14" height="48" rx="5" fill="#3b5984"/>
+                        <rect x="68" y="132" width="14" height="48" rx="5" fill="#2f486d"/>
+                        <path d="M44 176 L64 176 C66 176, 67 182, 62 183 L44 183 Z" fill="#1e293b"/>
+                        <path d="M66 176 L86 176 C88 176, 89 182, 84 183 L66 183 Z" fill="#1e293b"/>
+
+                        <!-- Black Shirt -->
+                        <path d="M41 80 L89 80 L92 136 L38 136 Z" fill="#18181b" stroke="#27272a" stroke-width="1.5"/>
+                        <!-- Shirt Collar Detail -->
+                        <path d="M56 80 L65 90 L74 80" stroke="#3f3f46" stroke-width="2" fill="none"/>
+
+                        <!-- Left Arm Reaching Toward Momo Plate -->
+                        <path d="M41 84 L24 108 L34 116" stroke="#e2ad8c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        <path d="M89 84 L98 116" stroke="#e2ad8c" stroke-width="8" stroke-linecap="round"/>
+
+                        <!-- Neck & Face -->
+                        <rect x="59" y="68" width="12" height="14" rx="4" fill="#e2ad8c"/>
+                        <ellipse cx="65" cy="49" rx="22" ry="24" fill="#e8b696"/>
+
+                        <!-- Spiky Dark Hair -->
+                        <path d="M42 44 L40 28 L50 34 L54 18 L63 30 L71 17 L77 31 L87 22 L86 36 L92 34 L88 46 C84 36, 75 33, 65 33 C55 33, 46 36, 42 44 Z" fill="#141416"/>
+
+                        <!-- Eyes Looking Left Toward Deka -->
+                        <ellipse cx="54" cy="49" rx="3" ry="3.4" fill="#1c1917"/>
+                        <circle cx="53" cy="48" r="1" fill="#ffffff"/>
+                        <ellipse cx="72" cy="49" rx="3" ry="3.4" fill="#1c1917"/>
+                        <circle cx="71" cy="48" r="1" fill="#ffffff"/>
+
+                        <!-- Friendly Grin -->
+                        <path d="M56 61 Q62 66 68 61" stroke="#7c4438" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Conversation Bubbles -->
+            <div class="convo-box">
+                <div class="bubble bubble-devid" id="bubbleDevid">
+                    <span class="speaker-name">devid</span>
+                    arey deka sundar lag rahi hain aaj
+                </div>
+                <div class="bubble bubble-deka" id="bubbleDeka">
+                    <span class="speaker-name">deka</span>
+                    uff chup kar, khane peh focus kar 🥟😤
+                </div>
+            </div>
+
+            <button class="replay-link" onclick="restartBook()">↺ Read Again</button>
+        </div>
+    </div>
+
+    <script>
+        let isDancing = false;
+
+        function goToPage(pageNum) {
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById('page' + i).style.display = 'none';
+            }
+            document.getElementById('momoScene').style.display = 'none';
+            document.getElementById('bookHeader').style.display = 'flex';
+            document.getElementById('page' + pageNum).style.display = 'flex';
+            document.getElementById('pageIndicator').innerText = `Page ${pageNum} of 4`;
+        }
+
+        function takePhoto() {
+            const flash = document.getElementById('flashOverlay');
+            const polaroid = document.getElementById('polaroidCard');
+            const status = document.getElementById('photoStatus');
+
+            flash.classList.add('flash');
+            setTimeout(() => {
+                flash.classList.remove('flash');
+            }, 90);
+
+            polaroid.style.display = 'block';
+            status.innerText = "✨ Click! Another aesthetic shot saved.";
+        }
+
+        function toggleDance() {
+            const char = document.getElementById('danceDekaChar');
+            const stage = document.getElementById('danceStage');
+            const status = document.getElementById('danceStatus');
+
+            isDancing = !isDancing;
+            if (isDancing) {
+                char.classList.remove('idle-bob');
+                char.classList.add('clumsy-dance');
+                stage.classList.add('dancing-active');
+                status.innerText = "💃 Cute clumsy stumble -> smooth recovery -> full dance energy!";
+            } else {
+                char.classList.remove('clumsy-dance');
+                char.classList.add('idle-bob');
+                stage.classList.remove('dancing-active');
+                status.innerText = "Tap “Dance Mode” to see her energy!";
+            }
+        }
+
+        function goToMomoStall() {
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById('page' + i).style.display = 'none';
+            }
+            document.getElementById('bookHeader').style.display = 'none';
+            const momoScene = document.getElementById('momoScene');
+            momoScene.style.display = 'flex';
+
+            const bDevid = document.getElementById('bubbleDevid');
+            const bDeka = document.getElementById('bubbleDeka');
+            bDevid.classList.remove('show');
+            bDeka.classList.remove('show');
+
+            setTimeout(() => {
+                bDevid.classList.add('show');
+            }, 900);
+
+            setTimeout(() => {
+                bDeka.classList.add('show');
+            }, 2400);
+        }
+
+        function restartBook() {
+            isDancing = false;
+            document.getElementById('danceDekaChar').classList.remove('clumsy-dance');
+            document.getElementById('danceDekaChar').classList.add('idle-bob');
+            document.getElementById('danceStage').classList.remove('dancing-active');
+            document.getElementById('polaroidCard').style.display = 'none';
+            goToPage(1);
+        }
+    </script>
+</body>
+</html>
